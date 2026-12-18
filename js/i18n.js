@@ -118,6 +118,21 @@
     thActive: { en: "Active", zh: "启用" },
     thEvidence: { en: "Rubric Evidence", zh: "评分依据" },
 
+    // Development profile & interventions
+    devTitle: { en: "🧭 Individual Student Development Profile:", zh: "🧭 学生个人发展档案：" },
+    intvTitle: { en: "🛠️ Development Interventions", zh: "🛠️ 发展辅导措施" },
+    intvFormNew: { en: "➕ Plan an Intervention", zh: "➕ 制定辅导计划" },
+    thDimension: { en: "Dimension", zh: "维度" },
+    thIntervention: { en: "Recommended Intervention", zh: "建议辅导措施" },
+    thResponsible: { en: "Responsible", zh: "负责讲师" },
+    thTarget: { en: "Target Date", zh: "目标完成日期" },
+    thProgress: { en: "Student Progress", zh: "学生进度" },
+    thImprovement: { en: "Follow-up & Improvement", zh: "跟进评估与提升" },
+    lblProgressNote: { en: "Progress update (added to the log with your name and date)", zh: "进度更新（将连同您的姓名与日期记入日志）" },
+    lblFollowup: { en: "Follow-up assessment (improvement is measured against the baseline)", zh: "跟进评估（与基线对比计算提升）" },
+    btnSaveIntv: { en: "Save Intervention", zh: "保存辅导记录" },
+    btnCancelEdit: { en: "Cancel edit", zh: "取消编辑" },
+
     // Support Table
     supportTitle: { en: "⚠️ Applicants Needing Academic Support or Further Counselling (Score < 65)", zh: "⚠️ 需学业支持或进一步辅导名单（得分 < 65）" },
     thSupport: { en: "Recommended Early Support", zh: "建议早期支持措施" },

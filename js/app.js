@@ -262,6 +262,7 @@ async function deleteStudent(id) {
   try {
     await apiSend(`${API}/students.php?id=${encodeURIComponent(id)}`, "DELETE");
     document.getElementById("detailSection").style.display = "none";
+    document.getElementById("devSection").style.display = "none";
     await loadStudents();
     await loadAnalytics();
   } catch (e) { alert(t("Delete failed: ", "删除失败: ") + e.message); }
@@ -280,6 +281,7 @@ async function showDetail(studentId, name) {
     renderHistory(history);
     renderRadar(history);
     renderProgression(history);
+    loadDevelopment(studentId);
   } catch (e) { console.error(e); }
 }
 
@@ -390,6 +392,7 @@ document.getElementById("scoreForm").addEventListener("submit", async e => {
     renderHistory(history);
     renderRadar(history);
     renderProgression(history);
+    loadDevelopment(studentId);
     await loadStudents();
     await loadAnalytics();
     alert(t("Scores saved.", "成绩提交成功！"));

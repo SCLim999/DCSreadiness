@@ -48,6 +48,27 @@ Each dimension has four rubric levels that share the band cut-offs, measured as 
 
 The server rejects scores that are missing, out of range, off-step, don't match the chosen level, or have no evidence. The evidence appears in the applicant report and in the student's assessment history. Portal self-assessments are scored by the server and record their answers as evidence automatically.
 
+## Student development profile & interventions
+
+Opening an enrolled student shows their **Individual Student Development Profile**, built from their latest assessment:
+
+- the overall competency index and band, plus how many dimensions need strengthening;
+- each dimension's % with a development status taken from its rubric level: **Priority support** (Beginning), **Needs improvement** (Developing), **On track** (Proficient), **Strength** (Exemplary);
+- **recommended development activities**, weakest dimension first, for example *Computational Thinking: weekly algorithm and flowchart activities* or *Learning Readiness: maintain current habits and encourage group presentations*. Activities per dimension and level are set in `DEVELOPMENT_ACTIVITIES` in [api/config.php](api/config.php).
+
+For any dimension that needs work, **＋ Plan intervention** opens a form prefilled with the suggestion. Each intervention records:
+
+| Field | Notes |
+|---|---|
+| Recommended intervention | Editable text (5–2000 characters) |
+| Responsible lecturer | An active lecturer or programme leader |
+| Target completion date | Flagged **Overdue** when past and still Planned / In Progress |
+| Student progress | Status (Planned, In Progress, Completed, Cancelled) plus a progress log; each update is stamped with date and author, newest first |
+| Follow-up assessment | A later semester assessment of the same student |
+| Improvement achieved | Calculated: the dimension's % in the follow-up minus its % in the baseline (the latest assessment when the intervention was planned), e.g. *+20 pts, 40% (Sem1) → 60% (Sem2)* |
+
+Admins, programme leaders and lecturers can plan and update interventions; only admins and programme leaders can delete them.
+
 ## Roles
 
 | Role | Can do |
@@ -55,7 +76,7 @@ The server rejects scores that are missing, out of range, off-step, don't match 
 | Admin | Everything, plus staff accounts |
 | Programme Leader | Applicants, counsellor screening, leader evaluation, enrolment, enrolled students and scores |
 | Counsellor | Applicants and counsellor screening |
-| Lecturer | Enrolled students and semester scores |
+| Lecturer | Enrolled students, semester scores and interventions |
 
 Only admins and programme leaders can delete. The assessor's name on each record comes from their login. Passwords are stored as PHP `password_hash`. A deactivated account loses access on its next request.
 
@@ -82,19 +103,20 @@ Only admins and programme leaders can delete. The assessor's name on each record
 | `students.php` | GET, POST, DELETE | admin, leader, lecturer (delete: admin, leader) | Enrolled students |
 | `scores.php` | GET, POST | admin, leader, lecturer | Semester scores per student |
 | `analytics.php` | GET | admin, leader, lecturer | Cohort averages and at-risk students |
+| `development.php` | GET, POST, PUT, DELETE | admin, leader, lecturer (delete: admin, leader) | Student development profile; plan, update and follow up interventions |
 
 ## Setup (XAMPP)
 
 1. Copy this folder into `htdocs/` (for example `C:\xampp\htdocs\DCS_ComT`).
 2. Start Apache and MySQL from the XAMPP control panel.
-3. Import [sql/code-2.sql](sql/code-2.sql) in phpMyAdmin. It creates the `dcs_assessment` database, its tables and some sample data. **Upgrading an existing database:** import the same file again; it adds the `users` table and the evidence columns and keeps your data.
+3. Import [sql/code-2.sql](sql/code-2.sql) in phpMyAdmin. It creates the `dcs_assessment` database, its tables and some sample data. **Upgrading an existing database:** import the same file again; it adds any missing tables (`users`, `interventions`) and columns and keeps your data.
 4. Check the database settings in [api/config.php](api/config.php). The default is `root` with no password on port **3307**; change `DB_PORT` to `3306` if your MySQL uses the standard port.
 5. Open `http://localhost/DCS_ComT/`. You are sent to the login page; create the first admin there, then add staff under *Staff Accounts*.
 6. Applicants use `http://localhost/DCS_ComT/portal.html` (no login).
 
 ## Testing
 
-`tests/test_api.sh` runs 62 API checks (roles, validation, rubric rules, portal, analytics consistency) against a **copy** of the database, never the real one:
+`tests/test_api.sh` runs 83 API checks (roles, validation, rubric rules, portal, analytics consistency, interventions) against a **copy** of the database, never the real one:
 
 ```bash
 # 1. Make a test copy with the upgrade applied

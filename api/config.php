@@ -1,5 +1,6 @@
 <?php
 header("Content-Type: application/json; charset=utf-8");
+date_default_timezone_set("Asia/Kuala_Lumpur"); // progress-log times and "overdue" follow the college's local day
 
 define("DB_HOST", "localhost");
 define("DB_USER", "root");
@@ -221,6 +222,54 @@ function suitabilityOutcome($pct, $remedial) {
     }
     return $base;
 }
+
+// ---------- Development profile ----------
+// What each rubric level means for a student's development, and the suggested activity per dimension and level
+const DEVELOPMENT_STATUS = [
+    1 => ["Priority support", "重点辅导"],
+    2 => ["Needs improvement", "需加强"],
+    3 => ["On track", "达标"],
+    4 => ["Strength", "优势"],
+];
+const DEVELOPMENT_ACTIVITIES = [
+    "logical" => [
+        1 => ["Weekly guided logic puzzles and pattern worksheets with lecturer walkthroughs; join the Logic Workshop.", "每周在讲师讲解下完成逻辑谜题与规律练习；参加逻辑工作坊。"],
+        2 => ["Multi-condition reasoning exercises (truth tables, if-then chains) with peer review.", "多条件推理练习（真值表、条件链），并进行同伴互评。"],
+        3 => ["Timed reasoning challenges; explain solutions aloud to consolidate.", "限时推理挑战；口头讲解解题思路以巩固。"],
+        4 => ["Maintain: lead peer study sessions or attempt competition-level puzzles.", "保持：带领同伴学习小组，或挑战竞赛级题目。"],
+    ],
+    "comp_thinking" => [
+        1 => ["Programming Bridge Course: weekly algorithm and flowchart activities on simple input-process-output tasks.", "编程衔接课程：每周完成输入-处理-输出类算法与流程图练习。"],
+        2 => ["Weekly coding exercises that add decisions and loops; trace tables before coding.", "每周编程练习，加入判断与循环；编码前先做追踪表。"],
+        3 => ["Small programming projects that require decomposing a problem into functions.", "完成需要拆分为多个函数的小型编程项目。"],
+        4 => ["Maintain: extension projects, code reviews for peers, or coding competitions.", "保持：拓展项目、为同伴做代码评审或参加编程比赛。"],
+    ],
+    "mathematics" => [
+        1 => ["Maths Support Module: arithmetic, percentages and basic algebra drills with tutor checks.", "数学辅导模块：运算、百分比与基础代数练习，并由导师检查。"],
+        2 => ["Additional problem-solving exercises on algebra and word problems each week.", "每周额外完成代数与应用题解题练习。"],
+        3 => ["Apply maths in programming tasks (formulas, averages, conversions).", "在编程任务中应用数学（公式、平均数、单位换算）。"],
+        4 => ["Maintain: discrete maths or logic extension material.", "保持：学习离散数学或逻辑拓展内容。"],
+    ],
+    "interest" => [
+        1 => ["Introductory computing activity and a one-to-one advising talk about goals in computing.", "参加入门计算机体验活动，并进行一对一的学习目标辅导。"],
+        2 => ["Join a club, hackathon or industry talk; set one small personal project.", "参加社团、黑客松或行业讲座；设定一个小型个人项目。"],
+        3 => ["Encourage a portfolio project in the student's area of interest.", "鼓励在兴趣方向完成作品集项目。"],
+        4 => ["Maintain: mentor juniors, showcase projects, or enter competitions.", "保持：辅导学弟学妹、展示作品或参加比赛。"],
+    ],
+    "persistence" => [
+        1 => ["Problem-Solving Coaching: short debugging tasks with a step-by-step error checklist.", "解题辅导：用逐步排错清单完成简短的调试任务。"],
+        2 => ["Weekly debugging challenges; require two attempts before asking for a hint.", "每周调试挑战；求助前至少自行尝试两次。"],
+        3 => ["Harder open-ended problems with a short reflection on what worked.", "更难的开放式问题，并简短反思有效方法。"],
+        4 => ["Maintain: stretch problems and peer support roles.", "保持：挑战性题目，并担任同伴辅导角色。"],
+    ],
+    "readiness" => [
+        1 => ["Study Skills Workshop and a weekly study plan agreed with the lecturer, checked fortnightly.", "参加学习技巧工作坊，与讲师制定每周学习计划并每两周检查。"],
+        2 => ["Fortnightly check-ins on the study plan and submission deadlines.", "每两周检查学习计划与作业提交情况。"],
+        3 => ["Encourage independent goal setting and self-tracking of progress.", "鼓励自主设定目标并跟踪进度。"],
+        4 => ["Maintain current habits; encourage group presentations and leading study groups.", "保持现有习惯；鼓励小组展示并带领学习小组。"],
+    ],
+];
+const INTERVENTION_STATUSES = ["Planned", "In Progress", "Completed", "Cancelled"];
 
 // ---------- Rubric ----------
 // Score range [min, max] (0.25 steps) that a rubric level covers for one dimension

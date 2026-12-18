@@ -99,6 +99,42 @@ check "risk list" "$OUT" '"student_id":"DCST9001"'
 check "rubric endpoint" "$(req lecturer.jar GET rubric.php)" '"logical":{"max":25,"levels":[{"level":1,"en":"Beginning","zh":"\u521d\u59cb","min":0,"max":12.25'
 check "lecturer cannot delete student" "$(req lecturer.jar DELETE "students.php?id=$SID")" "HTTP403"
 
+# Development profile & interventions
+check "counsellor cannot see development" "$(req counsellor.jar GET "development.php?student_id=$SID")" "HTTP403"
+OUT=$(req lecturer.jar GET "development.php?student_id=$SID")
+check "profile from latest (Sem1)" "$OUT" '"semester":"Sem1","index":42'
+check "6 areas to strengthen" "$OUT" '"areas_to_strengthen":6'
+check "suggested activity for level 1 logic" "$OUT" 'Weekly guided logic puzzles'
+USERS=$(req admin.jar GET users.php)
+LECT_ID=$(echo "$USERS" | grep -o '"id":[0-9]*,"username":"lecturer"' | cut -d: -f2 | cut -d, -f1)
+COUN_ID=$(echo "$USERS" | grep -o '"id":[0-9]*,"username":"counsellor"' | cut -d: -f2 | cut -d, -f1)
+IV="\"student_id\":$SID,\"dimension\":\"logical\",\"recommended_intervention\":\"Weekly guided logic puzzles\",\"target_date\":\"2027-03-31\""
+check "intervention needs responsible" "$(req lecturer.jar POST development.php "{$IV}")" "Choose an active lecturer"
+check "counsellor cannot be responsible" "$(req lecturer.jar POST development.php "{$IV,\"responsible_user_id\":$COUN_ID}")" "Choose an active lecturer"
+check "bad target date" "$(req lecturer.jar POST development.php "{\"student_id\":$SID,\"dimension\":\"logical\",\"recommended_intervention\":\"Weekly guided logic puzzles\",\"target_date\":\"2027-02-30\",\"responsible_user_id\":$LECT_ID}")" "Target date"
+check "bad dimension" "$(req lecturer.jar POST development.php "{\"student_id\":$SID,\"dimension\":\"coding\",\"recommended_intervention\":\"Weekly guided logic puzzles\",\"target_date\":\"2027-03-31\",\"responsible_user_id\":$LECT_ID}")" "Choose a dimension"
+OUT=$(req lecturer.jar POST development.php "{$IV,\"responsible_user_id\":$LECT_ID,\"progress_note\":\"Agreed plan with student\"}")
+check "create intervention" "$OUT" '"success":true'
+IID=$(echo "$OUT" | grep -o '"id":[0-9]*' | cut -d: -f2)
+req lecturer.jar POST development.php "{\"student_id\":$SID,\"dimension\":\"mathematics\",\"recommended_intervention\":\"Extra problem-solving exercises\",\"target_date\":\"2020-01-01\",\"responsible_user_id\":$LECT_ID}" > /dev/null
+OUT=$(req lecturer.jar GET "development.php?student_id=$SID")
+check "baseline is Sem1 at 40%" "$OUT" '"baseline":{"id":'
+check "awaiting follow-up" "$OUT" '"followup":null,"improvement":null'
+check "past target flagged overdue" "$OUT" '"target_date":"2020-01-01","status":"Planned","overdue":true'
+check "progress log has author" "$OUT" 'Test lecturer] Agreed plan with student'
+BASE_ASM=$(echo "$OUT" | grep -o '"id":[0-9]*,"semester":"Admission Baseline"' | cut -d: -f2 | cut -d, -f1)
+check "earlier assessment refused as follow-up" "$(req lecturer.jar PUT development.php "{\"id\":$IID,\"followup_assessment_id\":$BASE_ASM}")" "later assessment"
+EV2=${EVLOW/\"level\":1,\"note\":\"Struggled with nested conditions in lab\"/\"level\":2,\"note\":\"Solved nested conditions with one hint\"}
+check "lecturer adds Sem2" "$(req lecturer.jar POST scores.php "{\"student_id\":$SID,\"semester\":\"Sem2\",\"logical\":15,\"comp_thinking\":8,\"mathematics\":6,\"interest\":8,\"persistence\":5,\"readiness\":5,$EV2}")" '"success":true'
+SEM2=$(req lecturer.jar GET "development.php?student_id=$SID" | grep -o '"id":[0-9]*,"semester":"Sem2"' | cut -d: -f2 | cut -d, -f1)
+check "set follow-up + complete" "$(req lecturer.jar PUT development.php "{\"id\":$IID,\"followup_assessment_id\":$SEM2,\"status\":\"Completed\",\"progress_note\":\"Finished 6 weeks of puzzles\"}")" '"success":true'
+OUT=$(req lecturer.jar GET "development.php?student_id=$SID")
+check "improvement 40% -> 60% = +20" "$OUT" '"semester":"Sem2","pct":60'
+check "improvement value" "$OUT" '"improvement":20'
+check "newest progress first" "$OUT" 'Finished 6 weeks of puzzles\n['
+check "lecturer cannot delete intervention" "$(req lecturer.jar DELETE "development.php?id=$IID")" "HTTP403"
+check "leader deletes intervention" "$(req leader.jar DELETE "development.php?id=$IID")" '"deleted":1'
+
 # Deactivated user loses access immediately
 LID=$(req admin.jar GET users.php | grep -o '"id":[0-9]*,"username":"lecturer"' | cut -d: -f2 | cut -d, -f1)
 req admin.jar PUT users.php "{\"id\":$LID,\"active\":false}" > /dev/null

@@ -276,6 +276,66 @@
       </table>
     </section>
 
+    <!-- 2b. Individual development profile & interventions for the selected student -->
+    <section class="card full" id="devSection" style="display:none">
+      <h2><span data-i18n="devTitle">🧭 Individual Student Development Profile:</span> <span id="devStudentName"></span></h2>
+      <div id="devProfile"></div>
+
+      <h3 data-i18n="intvTitle">🛠️ Development Interventions</h3>
+      <table id="interventionTable">
+        <thead>
+          <tr>
+            <th data-i18n="thDimension">Dimension</th>
+            <th data-i18n="thIntervention">Recommended Intervention</th>
+            <th data-i18n="thResponsible">Responsible</th>
+            <th data-i18n="thTarget">Target Date</th>
+            <th data-i18n="thStatus">Status</th>
+            <th data-i18n="thProgress">Student Progress</th>
+            <th data-i18n="thImprovement">Follow-up &amp; Improvement</th>
+            <th data-i18n="thAction">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="score-form" style="margin-top:16px;">
+        <h3 id="intvFormTitle" data-i18n="intvFormNew">➕ Plan an Intervention</h3>
+        <form id="interventionForm" class="intv-form">
+          <input type="hidden" id="intvId">
+          <label><span data-i18n="thDimension">Dimension</span>
+            <select id="intvDimension" required></select>
+          </label>
+          <label><span data-i18n="thResponsible">Responsible</span>
+            <select id="intvResponsible" required></select>
+          </label>
+          <label class="wide"><span data-i18n="thIntervention">Recommended Intervention</span>
+            <textarea id="intvText" rows="2" required minlength="5" maxlength="2000"></textarea>
+          </label>
+          <label><span data-i18n="thTarget">Target Date</span>
+            <input type="date" id="intvTarget" required>
+          </label>
+          <label><span data-i18n="thStatus">Status</span>
+            <select id="intvStatus">
+              <option value="Planned">Planned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label class="wide"><span data-i18n="lblProgressNote">Progress update (added to the log with your name and date)</span>
+            <textarea id="intvNote" rows="2" maxlength="2000"></textarea>
+          </label>
+          <label id="intvFollowupRow" class="wide" style="display:none;"><span data-i18n="lblFollowup">Follow-up assessment (improvement is measured against the baseline)</span>
+            <select id="intvFollowup"></select>
+          </label>
+          <div class="wide">
+            <button type="submit" data-i18n="btnSaveIntv">Save Intervention</button>
+            <button type="button" id="btnCancelIntv" class="btn-secondary" style="display:none;" data-i18n="btnCancelEdit">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- 3. Add Student & Cohort Averages (2-column bottom row) -->
     <section class="card">
       <h2 data-i18n="addStudentTitle">➕ Add Enrolled Student</h2>
@@ -342,6 +402,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 <script src="js/suitability.js"></script>
+<script src="js/development.js"></script>
 <script src="js/users.js"></script>
 </body>
 </html>

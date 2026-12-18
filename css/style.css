@@ -363,3 +363,19 @@ button.btn-delete:hover { background: #922b21; }
 .evidence-table td { vertical-align: top; }
 .evidence-list { margin: 4px 0 0 16px; font-size: 12.5px; }
 .role-hidden { display: none !important; }
+
+/* ---------- Development profile & interventions ---------- */
+.intv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.intv-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.intv-form .wide { grid-column: 1 / -1; }
+.dev-status { font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.dev-status.l1 { background: #fdecea; color: #922b21; }
+.dev-status.l2 { background: #fef5e7; color: #9a5b00; }
+.dev-status.l3 { background: #eaf2fb; color: #1f5f99; }
+.dev-status.l4 { background: #e9f7ef; color: #1e6b3d; }
+.dev-activities li { margin: 6px 0 6px 18px; font-size: 13.5px; }
+.dev-activities button { margin-left: 6px; padding: 2px 8px; font-size: 12px; }
+.overdue { color: #b03a2e; font-weight: 600; }
+.improve-up { color: #1e6b3d; font-weight: 600; }
+.improve-down { color: #b03a2e; font-weight: 600; }
+@media (max-width: 900px) { .intv-form { grid-template-columns: 1fr; } }

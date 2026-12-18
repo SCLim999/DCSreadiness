@@ -74,6 +74,27 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Development interventions planned for enrolled students, one dimension each.
+-- Improvement = dimension % in the follow-up assessment minus % in the baseline (latest assessment when planned).
+CREATE TABLE IF NOT EXISTS interventions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    dimension VARCHAR(30) NOT NULL,             -- logical / comp_thinking / mathematics / interest / persistence / readiness
+    recommended_intervention TEXT NOT NULL,
+    responsible_user_id INT NULL,               -- lecturer or programme leader in users
+    target_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Planned', -- Planned / In Progress / Completed / Cancelled
+    progress_notes TEXT,                        -- dated log, newest first
+    baseline_assessment_id INT NULL,
+    followup_assessment_id INT NULL,
+    created_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (baseline_assessment_id) REFERENCES assessments(id) ON DELETE SET NULL,
+    FOREIGN KEY (followup_assessment_id) REFERENCES assessments(id) ON DELETE SET NULL
+);
+
 -- Upgrade path for databases created before authentication & rubrics (safe to re-run)
 ALTER TABLE assessments ADD COLUMN IF NOT EXISTS evidence JSON NULL AFTER readiness;
 ALTER TABLE assessments ADD COLUMN IF NOT EXISTS assessor_user_id INT NULL AFTER evidence;
