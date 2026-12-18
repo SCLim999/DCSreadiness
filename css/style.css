@@ -341,3 +341,24 @@ button.btn-delete:hover { background: #922b21; }
   .card { box-shadow: none; padding: 0; }
   .report-sheet { border: none; padding: 0; }
 }
+
+/* ---------- Login & user box ---------- */
+.login-main { display: block; max-width: 420px; margin: 40px auto; padding: 0 16px; }
+.login-card label { display: block; margin-bottom: 10px; font-size: 13px; }
+.login-card input { width: 100%; margin-top: 4px; }
+.form-error { color: #b03a2e; font-size: 13px; min-height: 1.2em; margin: 4px 0 8px; }
+.user-box { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-left: 8px; }
+.user-box .role-tag { background: #fff; color: #1e3c72; }
+.user-box button { padding: 4px 10px; font-size: 12px; }
+.role-tag.lecturer { background: #e9f7ef; color: #1e8449; }
+
+/* ---------- Rubric score rows ---------- */
+.rubric-row { border: 1px solid #e3e8ee; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.rubric-row .rubric-inputs { display: grid; grid-template-columns: 1fr 90px; gap: 6px; }
+.rubric-row textarea { width: 100%; font-size: 12.5px; }
+.rubric-desc { color: #34495e; background: #f7f9fb; border-left: 3px solid #2a5298; padding: 4px 8px; min-height: 1.4em; }
+.rubric-row details { color: #5d6d7e; }
+.rubric-row details li { margin: 2px 0 2px 16px; }
+.evidence-table td { vertical-align: top; }
+.evidence-list { margin: 4px 0 0 16px; font-size: 12.5px; }
+.role-hidden { display: none !important; }

@@ -25,10 +25,10 @@ const PORTAL_QUESTIONS = [
     promptEn: "1. Find the next number in the sequence: 3, 6, 12, 24, ___",
     promptZh: "1. 找出数列中的下一个数字：3, 6, 12, 24, ___",
     options: [
-      { labelEn: "A. 30", labelZh: "A. 30", score: 0 },
-      { labelEn: "B. 36", labelZh: "B. 36", score: 0 },
-      { labelEn: "C. 48", labelZh: "C. 48", score: 8.5 },
-      { labelEn: "D. 60", labelZh: "D. 60", score: 0 }
+      { labelEn: "A. 30", labelZh: "A. 30" },
+      { labelEn: "B. 36", labelZh: "B. 36" },
+      { labelEn: "C. 48", labelZh: "C. 48" },
+      { labelEn: "D. 60", labelZh: "D. 60" }
     ]
   },
   {
@@ -36,9 +36,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "2. All DCS students learn Python. Mei Ling is a DCS student. Which conclusion is valid?",
     promptZh: "2. 所有 DCS 学生都学 Python，Mei Ling 是 DCS 学生，以下哪项必然成立？",
     options: [
-      { labelEn: "A. Mei Ling learns Python", labelZh: "A. Mei Ling 学习 Python", score: 8.5 },
-      { labelEn: "B. Only DCS students learn Python", labelZh: "B. 只有 DCS 学生学 Python", score: 0 },
-      { labelEn: "C. Mei Ling already knows Java", labelZh: "C. Mei Ling 已经会 Java", score: 0 }
+      { labelEn: "A. Mei Ling learns Python", labelZh: "A. Mei Ling 学习 Python" },
+      { labelEn: "B. Only DCS students learn Python", labelZh: "B. 只有 DCS 学生学 Python" },
+      { labelEn: "C. Mei Ling already knows Java", labelZh: "C. Mei Ling 已经会 Java" }
     ]
   },
   {
@@ -46,9 +46,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "3. In a queue, Ali is ahead of Bala, and Bala is ahead of Chong. Who is last?",
     promptZh: "3. 排队时 Ali 在 Bala 前面，Bala 在 Chong 前面，谁在最后？",
     options: [
-      { labelEn: "A. Ali", labelZh: "A. Ali", score: 0 },
-      { labelEn: "B. Bala", labelZh: "B. Bala", score: 0 },
-      { labelEn: "C. Chong", labelZh: "C. Chong", score: 8 }
+      { labelEn: "A. Ali", labelZh: "A. Ali" },
+      { labelEn: "B. Bala", labelZh: "B. Bala" },
+      { labelEn: "C. Chong", labelZh: "C. Chong" }
     ]
   },
   {
@@ -56,10 +56,10 @@ const PORTAL_QUESTIONS = [
     promptEn: "4. To calculate the average of three examination marks, which order is correct?",
     promptZh: "4. 计算三科平均分的正确步骤顺序是？",
     options: [
-      { labelEn: "A. Display result → Input marks → Calculate average", labelZh: "A. 显示结果 → 输入成绩 → 计算平均分", score: 0 },
-      { labelEn: "B. Input marks → Calculate average → Display result", labelZh: "B. 输入成绩 → 计算平均分 → 显示结果", score: 6 },
-      { labelEn: "C. Calculate average → Input marks → Display result", labelZh: "C. 计算平均分 → 输入成绩 → 显示结果", score: 0 },
-      { labelEn: "D. Input marks → Display result → Calculate average", labelZh: "D. 输入成绩 → 显示结果 → 计算平均分", score: 0 }
+      { labelEn: "A. Display result → Input marks → Calculate average", labelZh: "A. 显示结果 → 输入成绩 → 计算平均分" },
+      { labelEn: "B. Input marks → Calculate average → Display result", labelZh: "B. 输入成绩 → 计算平均分 → 显示结果" },
+      { labelEn: "C. Calculate average → Input marks → Display result", labelZh: "C. 计算平均分 → 输入成绩 → 显示结果" },
+      { labelEn: "D. Input marks → Display result → Calculate average", labelZh: "D. 输入成绩 → 显示结果 → 计算平均分" }
     ]
   },
   {
@@ -67,9 +67,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "5. Breaking a big problem (e.g. an e-commerce app) into smaller parts (login, cart, payment) is called:",
     promptZh: "5. 将大问题（如电商应用）拆解成小模块（登录、购物车、支付）的做法称为：",
     options: [
-      { labelEn: "A. Decomposition", labelZh: "A. 问题分解 (Decomposition)", score: 6 },
-      { labelEn: "B. Guessing", labelZh: "B. 随机猜测", score: 0 },
-      { labelEn: "C. Compilation", labelZh: "C. 编译", score: 0 }
+      { labelEn: "A. Decomposition", labelZh: "A. 问题分解 (Decomposition)" },
+      { labelEn: "B. Guessing", labelZh: "B. 随机猜测" },
+      { labelEn: "C. Compilation", labelZh: "C. 编译" }
     ]
   },
   {
@@ -77,10 +77,10 @@ const PORTAL_QUESTIONS = [
     promptEn: "6. If 2x + 6 = 18, what is x?",
     promptZh: "6. 若 2x + 6 = 18，x 等于多少？",
     options: [
-      { labelEn: "A. 4", labelZh: "A. 4", score: 0 },
-      { labelEn: "B. 6", labelZh: "B. 6", score: 7.5 },
-      { labelEn: "C. 9", labelZh: "C. 9", score: 0 },
-      { labelEn: "D. 12", labelZh: "D. 12", score: 0 }
+      { labelEn: "A. 4", labelZh: "A. 4" },
+      { labelEn: "B. 6", labelZh: "B. 6" },
+      { labelEn: "C. 9", labelZh: "C. 9" },
+      { labelEn: "D. 12", labelZh: "D. 12" }
     ]
   },
   {
@@ -88,22 +88,21 @@ const PORTAL_QUESTIONS = [
     promptEn: "7. A student scores 60, 70, and 80 in three tests. What is the average score?",
     promptZh: "7. 三次测验分别得 60、70、80 分，平均分是多少？",
     options: [
-      { labelEn: "A. 65", labelZh: "A. 65", score: 0 },
-      { labelEn: "B. 70", labelZh: "B. 70", score: 7.5 },
-      { labelEn: "C. 75", labelZh: "C. 75", score: 0 }
+      { labelEn: "A. 65", labelZh: "A. 65" },
+      { labelEn: "B. 70", labelZh: "B. 70" },
+      { labelEn: "C. 75", labelZh: "C. 75" }
     ]
   },
   {
     id: "p_int1", dim: "interest", dimEn: "Computing Interest (15%)", dimZh: "计算机兴趣 (15%)",
-    isInterest: true,
     promptEn: "8. Which computing activity interests you most? (No single right answer)",
     promptZh: "8. 以下哪项计算机活动最吸引您？（无标准答案）",
     options: [
-      { labelEn: "A. Developing a mobile application", labelZh: "A. 开发手机应用", score: 7.5, text: "Developing a mobile application" },
-      { labelEn: "B. Designing a website", labelZh: "B. 设计网站", score: 7, text: "Designing a website" },
-      { labelEn: "C. Understanding how computer systems work", labelZh: "C. 了解计算机系统原理", score: 7.5, text: "Understanding how computer systems work" },
-      { labelEn: "D. Creating a computer game", labelZh: "D. 制作电脑游戏", score: 7.5, text: "Creating a computer game" },
-      { labelEn: "E. None of the above, but I want to explore computing", labelZh: "E. 以上皆非，但我想探索计算机领域", score: 5, text: "None of the above, but I want to explore computing" }
+      { labelEn: "A. Developing a mobile application", labelZh: "A. 开发手机应用" },
+      { labelEn: "B. Designing a website", labelZh: "B. 设计网站" },
+      { labelEn: "C. Understanding how computer systems work", labelZh: "C. 了解计算机系统原理" },
+      { labelEn: "D. Creating a computer game", labelZh: "D. 制作电脑游戏" },
+      { labelEn: "E. None of the above, but I want to explore computing", labelZh: "E. 以上皆非，但我想探索计算机领域" }
     ]
   },
   {
@@ -111,9 +110,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "9. Outside class, how often do you explore tech, apps, or how software works?",
     promptZh: "9. 课外您是否喜欢了解科技产品或软件原理？",
     options: [
-      { labelEn: "A. Frequently — I enjoy trying new tech & tutorials", labelZh: "A. 经常关注并尝试新科技与教程", score: 7.5 },
-      { labelEn: "B. Occasionally — when something catches my eye", labelZh: "B. 偶尔了解感兴趣的内容", score: 5.5 },
-      { labelEn: "C. Rarely — I am just starting to explore", labelZh: "C. 较少，刚开始接触", score: 3.5 }
+      { labelEn: "A. Frequently — I enjoy trying new tech & tutorials", labelZh: "A. 经常关注并尝试新科技与教程" },
+      { labelEn: "B. Occasionally — when something catches my eye", labelZh: "B. 偶尔了解感兴趣的内容" },
+      { labelEn: "C. Rarely — I am just starting to explore", labelZh: "C. 较少，刚开始接触" }
     ]
   },
   {
@@ -121,10 +120,10 @@ const PORTAL_QUESTIONS = [
     promptEn: "10. You are writing a program, but it does not produce the expected output. What would you most likely do?",
     promptZh: "10. 编写程序未得到预期结果时，您最可能会怎么做？",
     options: [
-      { labelEn: "A. Give up because programming is difficult", labelZh: "A. 放弃，因为编程太难了", score: 1 },
-      { labelEn: "B. Ask someone to complete it", labelZh: "B. 请别人代写", score: 2.5 },
-      { labelEn: "C. Check the code, identify the error and try again", labelZh: "C. 检查代码、定位错误并重试", score: 7.5 },
-      { labelEn: "D. Ignore the problem", labelZh: "D. 忽略这个问题", score: 0.5 }
+      { labelEn: "A. Give up because programming is difficult", labelZh: "A. 放弃，因为编程太难了" },
+      { labelEn: "B. Ask someone to complete it", labelZh: "B. 请别人代写" },
+      { labelEn: "C. Check the code, identify the error and try again", labelZh: "C. 检查代码、定位错误并重试" },
+      { labelEn: "D. Ignore the problem", labelZh: "D. 忽略这个问题" }
     ]
   },
   {
@@ -132,9 +131,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "11. When a math or logic puzzle takes more than 15 minutes to solve, you usually:",
     promptZh: "11. 遇到需要 15 分钟以上才能解出的难题时，您通常会：",
     options: [
-      { labelEn: "A. Try a different approach or draw a diagram", labelZh: "A. 换个角度或画图分析", score: 7.5 },
-      { labelEn: "B. Take a short break and ask for a hint", labelZh: "B. 休息后请教提示再继续", score: 6 },
-      { labelEn: "C. Stop working on it", labelZh: "C. 直接放弃", score: 1.5 }
+      { labelEn: "A. Try a different approach or draw a diagram", labelZh: "A. 换个角度或画图分析" },
+      { labelEn: "B. Take a short break and ask for a hint", labelZh: "B. 休息后请教提示再继续" },
+      { labelEn: "C. Stop working on it", labelZh: "C. 直接放弃" }
     ]
   },
   {
@@ -142,9 +141,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "12. Are you prepared to practise programming independently every week?",
     promptZh: "12. 您是否准备好每周自主练习编程？",
     options: [
-      { labelEn: "A. Yes, I am ready to practise regularly", labelZh: "A. 是的，准备好定期自主练习", score: 5 },
-      { labelEn: "B. Yes, with lecturer guidance and a study plan", labelZh: "B. 在讲师指导与学习计划下可以坚持", score: 4 },
-      { labelEn: "C. Not sure yet", labelZh: "C. 还不确定", score: 2.5 }
+      { labelEn: "A. Yes, I am ready to practise regularly", labelZh: "A. 是的，准备好定期自主练习" },
+      { labelEn: "B. Yes, with lecturer guidance and a study plan", labelZh: "B. 在讲师指导与学习计划下可以坚持" },
+      { labelEn: "C. Not sure yet", labelZh: "C. 还不确定" }
     ]
   },
   {
@@ -152,9 +151,9 @@ const PORTAL_QUESTIONS = [
     promptEn: "13. How comfortable are you learning new technical tools from guides or documentation?",
     promptZh: "13. 您对通过指南或文档学习新工具的接受度如何？",
     options: [
-      { labelEn: "A. Comfortable — I like figuring things out", labelZh: "A. 很适应，喜欢自己摸索", score: 5 },
-      { labelEn: "B. Somewhat comfortable with examples", labelZh: "B. 有示例时可以跟上", score: 4 },
-      { labelEn: "C. Prefer step-by-step classroom instruction", labelZh: "C. 更需要手把手课堂教学", score: 2.5 }
+      { labelEn: "A. Comfortable — I like figuring things out", labelZh: "A. 很适应，喜欢自己摸索" },
+      { labelEn: "B. Somewhat comfortable with examples", labelZh: "B. 有示例时可以跟上" },
+      { labelEn: "C. Prefer step-by-step classroom instruction", labelZh: "C. 更需要手把手课堂教学" }
     ]
   }
 ];
@@ -167,7 +166,7 @@ const PC_OPTIONS = [
   { value: "display", labelEn: "Display the average and Pass/Fail result", labelZh: "显示平均分与及格/不及格结果" }
 ];
 
-let currentApplicantId = null;
+
 let lastReportData = null;
 let timerSeconds = 90 * 60;
 let timerInterval = null;
@@ -236,17 +235,17 @@ function initPracticalSelects() {
 async function lookupApplicant(code) {
   if (!code) return;
   try {
-    const res = await fetch(`${API}/applicants.php?code=${encodeURIComponent(code)}`);
-    const rows = await res.json();
-    if (rows && rows.length > 0) {
-      const a = rows[0];
-      currentApplicantId = a.id;
+    // The public lookup only confirms the ID exists; the applicant proves who they are with the email (or name) on record
+    const res = await fetch(`${API}/portal.php?code=${encodeURIComponent(code)}`);
+    const a = await res.json();
+    if (a.found) {
       document.getElementById("pCode").value = a.applicant_code;
-      document.getElementById("pName").value = a.name;
       document.getElementById("pIntake").value = a.intended_intake;
-      document.getElementById("pEmail").value = a.email || "";
-      document.getElementById("pPhone").value = a.phone || "";
-      alert(t(`Profile loaded for ${a.name} (${a.applicant_code})`, `已加载申请人信息：${a.name} (${a.applicant_code})`));
+      if (a.already_submitted) {
+        alert(t("A self-assessment has already been submitted for this Applicant ID. Please contact your counsellor.", "该申请编号已提交过自测，请联系招生辅导员。"));
+      } else {
+        alert(t(`Applicant ID ${a.applicant_code} found. Enter your name and the email your counsellor registered.`, `已找到申请编号 ${a.applicant_code}，请填写姓名及登记时的邮箱。`));
+      }
     } else {
       alert(t("Applicant ID not found. You can register below.", "未找到该申请编号，请在下方填写信息。"));
     }
@@ -309,83 +308,36 @@ document.getElementById("btnSubmitPortal").addEventListener("click", async () =>
   btn.textContent = t("Submitting...", "提交中...");
 
   try {
-    if (!currentApplicantId) {
-      let code = document.getElementById("pCode").value.trim();
-      if (!code) {
-        code = "APP" + new Date().getFullYear() + String(Math.floor(100 + Math.random() * 900));
-      }
-      const appBody = {
-        applicant_code: code,
+    // The server registers or matches the applicant and scores the answers; it never trusts scores from the page
+    const answers = {};
+    PORTAL_QUESTIONS.forEach(q => {
+      const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+      if (sel) answers[q.id] = Number(sel.value);
+    });
+
+    const submitBody = {
+      applicant: {
+        applicant_code: document.getElementById("pCode").value.trim(),
         name: document.getElementById("pName").value.trim(),
         intended_intake: document.getElementById("pIntake").value.trim(),
         math_background: document.getElementById("pMath").value,
         prior_coding: document.getElementById("pCoding").value,
         email: document.getElementById("pEmail").value.trim(),
         phone: document.getElementById("pPhone").value.trim(),
-        counsellor_notes: "Submitted via Standalone Applicant Self-Assessment Portal."
-      };
-      const resApp = await fetch(`${API}/applicants.php`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(appBody)
-      });
-      const appData = await resApp.json();
-      if (!resApp.ok) throw new Error(appData.error || "Failed to register applicant");
-      currentApplicantId = appData.id;
-    }
-
-    const scores = { logical: 0, comp_thinking: 0, mathematics: 0, interest: 0, persistence: 0, readiness: 0 };
-    const quizAnswers = {};
-    let interestChoice = "";
-
-    PORTAL_QUESTIONS.forEach(q => {
-      const sel = document.querySelector(`input[name="${q.id}"]:checked`);
-      if (sel) {
-        const opt = q.options[Number(sel.value)];
-        quizAnswers[q.id] = opt.labelEn;
-        scores[q.dim] += opt.score;
-        if (q.isInterest && opt.text) interestChoice = opt.text;
-      }
-    });
-
-    const seq = [
-      document.getElementById("pcStep1").value,
-      document.getElementById("pcStep2").value,
-      document.getElementById("pcStep3").value,
-      document.getElementById("pcStep4").value,
-    ];
-    let practicalPoints = 0;
-    if (seq[0] === "input") practicalPoints += 2;
-    if (seq[1] === "avg") practicalPoints += 2;
-    if (seq[2] === "decide") practicalPoints += 2;
-    if (seq[3] === "display") practicalPoints += 2;
-    scores.comp_thinking = Math.min(MAX_SCORES.comp_thinking, scores.comp_thinking + practicalPoints);
-
-    const explanation = document.getElementById("pcExplanation").value.trim();
-    const practicalNotes = `Sequence: [${seq.join(" -> ")}] | Tested in Simulator: ${simTested ? "Yes" : "No"} | Explanation: ${explanation || "N/A"}`;
-
-    const submitBody = {
-      applicant_id: currentApplicantId,
-      stage: "Applicant Self-Assessment",
-      ...scores,
-      practical_task: "Simple Student Grade Calculator",
-      practical_notes: practicalNotes,
-      interest_choice: interestChoice,
-      quiz_answers: quizAnswers,
-      assessor_name: "Applicant Self-Assessment",
-      remarks: "Completed 90-min suitability & practical self-assessment portal."
+      },
+      answers,
+      sequence: ["pcStep1", "pcStep2", "pcStep3", "pcStep4"].map(id => document.getElementById(id).value),
+      explanation: document.getElementById("pcExplanation").value.trim(),
+      sim_tested: simTested,
     };
 
-    const resSub = await fetch(`${API}/suitability.php`, {
+    const resSub = await fetch(`${API}/portal.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(submitBody)
     });
-    const subData = await resSub.json();
-    if (!resSub.ok) throw new Error(subData.error || "Failed to submit assessment");
-
-    const reportRes = await fetch(`${API}/suitability.php?applicant_id=${encodeURIComponent(currentApplicantId)}`);
-    const reportData = await reportRes.json();
+    const reportData = await resSub.json();
+    if (!resSub.ok) throw new Error(reportData.error || "Failed to submit assessment");
     lastReportData = reportData;
     renderPortalSummary(reportData);
     if (timerInterval) clearInterval(timerInterval);

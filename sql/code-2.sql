@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS assessments (
     interest DECIMAL(5,2) DEFAULT 0,      -- Max 15
     persistence DECIMAL(5,2) DEFAULT 0,   -- Max 15
     readiness DECIMAL(5,2) DEFAULT 0,     -- Max 10
+    evidence JSON NULL,                   -- {dimension: {level: 1-4, note: "..."}}
+    assessor_user_id INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
@@ -55,9 +57,28 @@ CREATE TABLE IF NOT EXISTS suitability_assessments (
     quiz_answers JSON NULL,
     assessor_name VARCHAR(100) DEFAULT '',
     remarks TEXT,
+    evidence JSON NULL,                         -- {dimension: {level: 1-4, note: "..."}}
+    assessor_user_id INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (applicant_id) REFERENCES applicants(id) ON DELETE CASCADE
 );
+
+-- Staff accounts (passwords stored as PHP password_hash). The first admin is created from login.html.
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    role ENUM('admin','leader','counsellor','lecturer') NOT NULL,
+    active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Upgrade path for databases created before authentication & rubrics (safe to re-run)
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS evidence JSON NULL AFTER readiness;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS assessor_user_id INT NULL AFTER evidence;
+ALTER TABLE suitability_assessments ADD COLUMN IF NOT EXISTS evidence JSON NULL AFTER remarks;
+ALTER TABLE suitability_assessments ADD COLUMN IF NOT EXISTS assessor_user_id INT NULL AFTER evidence;
 
 -- Sample Applicants for Option 3 Combined System
 INSERT IGNORE INTO applicants (applicant_code, name, email, phone, intended_intake, math_background, prior_coding, counsellor_notes, screening_status) VALUES

@@ -1,39 +1,24 @@
 <?php
 require "config.php";
 
-$avg = [];
-foreach ($MAX_SCORES as $k => $m) {
-    $res = $conn->query("SELECT AVG($k) AS v FROM assessments");
-    $row = $res->fetch_assoc();
-    $avg[$k] = ($row["v"] !== null) ? round($row["v"] / $m * 100, 1) : 0;
-}
+requireRole("admin", "leader", "lecturer");
 
+// Cohort figures use each student's latest assessment, the same record the student list and risk flag use
+$latestRows = [];
 $risk = [];
-$res = $conn->query("SELECT DISTINCT student_id FROM assessments");
-while ($r = $res->fetch_assoc()) {
-    $stmt = $conn->prepare("SELECT * FROM assessments WHERE student_id = ? ORDER BY created_at DESC LIMIT 1");
-    $stmt->bind_param("i", $r["student_id"]);
-    $stmt->execute();
-    $latest = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-
+$res = $conn->query("SELECT * FROM students ORDER BY student_id");
+while ($stu = $res->fetch_assoc()) {
+    $latest = latestAssessment($conn, (int)$stu["id"]);
     if (!$latest) continue;
+    $latestRows[] = $latest;
     $index = computeIndex($latest, $MAX_SCORES, $WEIGHTS);
-    if ($index < 50) { // D - Further Counselling
-        $stmt = $conn->prepare("SELECT * FROM students WHERE id = ?");
-        $stmt->bind_param("i", $r["student_id"]);
-        $stmt->execute();
-        $stu = $stmt->get_result()->fetch_assoc();
-        $stmt->close();
-
-        if ($stu) {
-            $risk[] = [
-                "student_id" => $stu["student_id"],
-                "name"       => $stu["name"],
-                "index"      => $index,
-                "remedial"   => remedialActions($latest, $MAX_SCORES),
-            ];
-        }
+    if ($index < STUDENT_AT_RISK_BELOW) {
+        $risk[] = [
+            "student_id" => $stu["student_id"],
+            "name"       => $stu["name"],
+            "index"      => $index,
+            "remedial"   => remedialActions($latest, $MAX_SCORES),
+        ];
     }
 }
 
@@ -41,7 +26,8 @@ $total = (int)$conn->query("SELECT COUNT(*) AS c FROM students")->fetch_assoc()[
 $assessCount = (int)$conn->query("SELECT COUNT(*) AS c FROM assessments")->fetch_assoc()["c"];
 
 echo json_encode([
-    "avg"                => $avg,
+    "avg"                => averagePercentages($latestRows, $MAX_SCORES),
+    "assessed_students"  => count($latestRows),
     "risk_students"      => $risk,
     "total_students"     => $total,
     "total_assessments"  => $assessCount,

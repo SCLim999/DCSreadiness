@@ -9,16 +9,6 @@ function statusBadge(status) {
   return `<span class="badge status-pending">${t("Pending Screening", "待初筛")}</span>`;
 }
 
-function buildSuitabilityScoreInputs(containerId, prefix, force = false) {
-  const wrap = document.getElementById(containerId);
-  if (!wrap || (!force && wrap.hasChildNodes())) return;
-  wrap.innerHTML = Object.entries(MAX_SCORES).map(([k, m]) => `
-    <label class="score-row">
-      <span>${esc(fieldLabel(k))} <small>(0–${m})</small></span>
-      <input type="number" min="0" max="${m}" step="0.25" id="${prefix}_${k}" name="${k}" required>
-    </label>
-  `).join("");
-}
 
 // Subtab switching inside Applicant Workspace
 document.querySelectorAll(".subtab-btn").forEach(btn => {
@@ -44,9 +34,7 @@ function getFilteredApplicants() {
   return allApplicants.filter(a => {
     const matchIntake = !intakeFilter || a.intended_intake === intakeFilter;
     if (!matchIntake) return false;
-    if (statusFilter === "NEEDS_SUPPORT") {
-      return a.readiness_score !== null && Number(a.readiness_score) < 65;
-    }
+    if (statusFilter === "NEEDS_SUPPORT") return a.needs_support;
     return !statusFilter || a.screening_status === statusFilter;
   });
 }
@@ -68,7 +56,7 @@ function renderApplicantsTable() {
       <td>${a.readiness_score !== null ? `<strong>${a.readiness_score}</strong>/100` : "—"}</td>
       <td>${badgeHTML(a.category_bi || a.category)}</td>
       <td><small>${(a.remedial || []).map(esc).join(", ") || "—"}</small></td>
-      <td><button type="button" class="btn-delete" data-id="${a.id}">${t("Delete", "删除")}</button></td>
+      <td>${can("admin", "leader") ? `<button type="button" class="btn-delete" data-id="${a.id}">${t("Delete", "删除")}</button>` : "—"}</td>
     </tr>
   `).join("");
 
@@ -164,6 +152,12 @@ async function loadSuitabilityAnalytics() {
       <span class="cat-pill" style="color:#d68910;">Cat C (50–64): ${cats.C}</span>
       <span class="cat-pill" style="color:#c0392b;">Cat D (&lt;50): ${cats.D}</span>
     `;
+    // Bars and category counts both come from each applicant's counting staff assessment
+    document.getElementById("categoryPills").insertAdjacentHTML("beforeend",
+      `<p class="cn-muted">${esc(t(
+        `Based on ${data.evaluated_count ?? 0} staff-assessed applicant(s). Self-assessment only, not counted: ${data.self_assessed_only ?? 0}.`,
+        `基于 ${data.evaluated_count ?? 0} 名已由员工评估的申请人；仅完成自测（未计入）：${data.self_assessed_only ?? 0} 名。`
+      ))}</p>`);
 
     const bars = document.getElementById("suitabilityAvgBars");
     bars.innerHTML = Object.entries(data.avg_dimensions || {}).map(([k, v]) => {
@@ -202,11 +196,13 @@ document.getElementById("applicantForm").addEventListener("submit", async e => {
 });
 
 async function openApplicantWorkspace(applicantId) {
+  // A different applicant gets fresh forms, so evidence written for one applicant is never saved for another
+  const switching = applicantId !== currentApplicantId;
   currentApplicantId = applicantId;
   const ws = document.getElementById("applicantWorkspace");
   ws.style.display = "block";
-  buildSuitabilityScoreInputs("csScoreFields", "cs");
-  buildSuitabilityScoreInputs("ldScoreFields", "ld");
+  buildRubricFields("csScoreFields", "cs", switching);
+  buildRubricFields("ldScoreFields", "ld", switching);
 
   document.getElementById("csApplicantId").value = applicantId;
   document.getElementById("ldApplicantId").value = applicantId;
@@ -220,10 +216,8 @@ async function openApplicantWorkspace(applicantId) {
 
     if (data.latest && data.latest.raw_scores) {
       Object.entries(data.latest.raw_scores).forEach(([k, v]) => {
-        const csInp = document.getElementById(`cs_${k}`);
-        const ldInp = document.getElementById(`ld_${k}`);
-        if (csInp && !csInp.value) csInp.value = v;
-        if (ldInp) ldInp.value = v;
+        if (!document.getElementById(`cs_${k}`).value) setRubricScore("cs", k, v);
+        setRubricScore("ld", k, v);
       });
       if (data.latest.practical_notes) {
         document.getElementById("ldPracticalNotes").value = data.latest.practical_notes;
@@ -301,6 +295,9 @@ function renderApplicantReport(data) {
       ${latest.interest_choice ? `<br><strong>${t("🌟 Computing Interest", "🌟 计算机兴趣方向")}:</strong> ${esc(latest.interest_choice)}` : ""}
     </div>
 
+    <h3>${t("🔎 Rubric Evidence", "🔎 评分依据")} <small class="cn-muted">(${esc(latest.stage)} · ${esc(latest.assessor_name)})</small></h3>
+    ${evidenceListHTML(latest.evidence)}
+
     <h3>${t("📋 Assessment Stage History", "📋 评估阶段记录")}</h3>
     <table>
       <thead>
@@ -349,15 +346,7 @@ function renderApplicantReport(data) {
 async function submitSuitabilityForm(stage, prefix, extra) {
   const applicantId = Number(document.getElementById(`${prefix}ApplicantId`).value);
   if (!applicantId) return;
-  const body = { applicant_id: applicantId, stage, ...extra };
-  for (const [k, m] of Object.entries(MAX_SCORES)) {
-    const v = Number(document.getElementById(`${prefix}_${k}`).value);
-    if (Number.isNaN(v) || v < 0 || v > m) {
-      alert(`${fieldLabel(k)} must be between 0 and ${m}`);
-      return;
-    }
-    body[k] = v;
-  }
+  const body = { applicant_id: applicantId, stage, ...extra, ...collectRubric(prefix) };
   try {
     await apiSend(`${API}/suitability.php`, "POST", body);
     await loadApplicants();
@@ -372,7 +361,6 @@ async function submitSuitabilityForm(stage, prefix, extra) {
 document.getElementById("counsellorScoreForm").addEventListener("submit", e => {
   e.preventDefault();
   submitSuitabilityForm("Counsellor Screening", "cs", {
-    assessor_name: document.getElementById("csAssessor").value.trim(),
     interest_choice: document.getElementById("csInterestChoice").value.trim(),
     remarks: document.getElementById("csRemarks").value.trim(),
     practical_task: "Simple Student Grade Calculator",
@@ -382,19 +370,22 @@ document.getElementById("counsellorScoreForm").addEventListener("submit", e => {
 document.getElementById("leaderScoreForm").addEventListener("submit", e => {
   e.preventDefault();
   submitSuitabilityForm("DCS Leader Evaluation", "ld", {
-    assessor_name: document.getElementById("ldAssessor").value.trim(),
     practical_task: document.getElementById("ldPracticalTask").value.trim(),
     practical_notes: document.getElementById("ldPracticalNotes").value.trim(),
     remarks: document.getElementById("ldRemarks").value.trim(),
   });
 });
 
-loadApplicants();
-loadSuitabilityAnalytics();
+authReady.then(() => {
+  if (!can("admin", "leader", "counsellor")) return;
+  loadApplicants();
+  loadSuitabilityAnalytics();
+}).catch(e => console.error(e));
 
 window.addEventListener("dcs:langchange", () => {
-  buildSuitabilityScoreInputs("csScoreFields", "cs", true);
-  buildSuitabilityScoreInputs("ldScoreFields", "ld", true);
+  if (!can("admin", "leader", "counsellor")) return;
+  buildRubricFields("csScoreFields", "cs", true);
+  buildRubricFields("ldScoreFields", "ld", true);
   renderApplicantsTable();
   loadSuitabilityAnalytics();
   if (currentApplicantId) openApplicantWorkspace(currentApplicantId);

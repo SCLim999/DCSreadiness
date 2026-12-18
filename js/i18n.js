@@ -99,6 +99,25 @@
     btnSaveLd: { en: "Finalize DCS Leader Evaluation", zh: "提交主任评估" },
     btnPrint: { en: "🖨️ Print / Save PDF Report", zh: "🖨️ 打印 / 导出 PDF 报告" },
 
+    // Auth, staff accounts & rubric evidence
+    tabUsers: { en: "👤 Staff Accounts", zh: "👤 员工账号" },
+    btnLogout: { en: "Log out", zh: "退出登录" },
+    loginTitle: { en: "🔐 Staff Login", zh: "🔐 员工登录" },
+    setupHint: { en: "No staff accounts yet. Create the first administrator account.", zh: "尚无员工账号，请先创建管理员账号。" },
+    lblFullName: { en: "Full name", zh: "姓名" },
+    lblUsername: { en: "Username", zh: "用户名" },
+    lblPassword: { en: "Password", zh: "密码" },
+    btnLogin: { en: "Log in", zh: "登录" },
+    loginApplicantHint: { en: "Applicants: use the Applicant Portal, no login needed.", zh: "申请人请使用申请人自测端，无需登录。" },
+    usersTitle: { en: "👤 Staff Accounts", zh: "👤 员工账号" },
+    addUserTitle: { en: "➕ Add Staff Account", zh: "➕ 新增员工账号" },
+    btnAddUser: { en: "Create Account", zh: "创建账号" },
+    rolesTitle: { en: "ℹ️ What each role can do", zh: "ℹ️ 各角色权限" },
+    thUsername: { en: "Username", zh: "用户名" },
+    thRole: { en: "Role", zh: "角色" },
+    thActive: { en: "Active", zh: "启用" },
+    thEvidence: { en: "Rubric Evidence", zh: "评分依据" },
+
     // Support Table
     supportTitle: { en: "⚠️ Applicants Needing Academic Support or Further Counselling (Score < 65)", zh: "⚠️ 需学业支持或进一步辅导名单（得分 < 65）" },
     thSupport: { en: "Recommended Early Support", zh: "建议早期支持措施" },

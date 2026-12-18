@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViTrox College · DCS Staff Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1 data-i18n="sysTitle">🎓 ViTrox College · DCS Assessment System</h1>
+    <nav class="tab-nav">
+      <a href="portal.html" class="tab-btn" style="text-decoration:none;background:#117a65;border-color:#117a65;" data-i18n="navPortal">🚀 Applicant Portal</a>
+      <div class="lang-switch" title="Language / 语言">
+        <button type="button" id="langBtnEn" class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button type="button" id="langBtnZh" class="lang-btn" onclick="setLang('zh')">中文</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="login-main">
+  <section class="card login-card">
+    <h2 id="loginTitle" data-i18n="loginTitle">🔐 Staff Login</h2>
+    <p id="setupHint" class="cn-muted" style="display:none;" data-i18n="setupHint">No staff accounts yet. Create the first administrator account.</p>
+    <form id="loginForm">
+      <label id="fullNameRow" style="display:none;"><span data-i18n="lblFullName">Full name</span>
+        <input type="text" id="fullName" maxlength="100" autocomplete="name">
+      </label>
+      <label><span data-i18n="lblUsername">Username</span>
+        <input type="text" id="username" required maxlength="50" autocomplete="username">
+      </label>
+      <label><span data-i18n="lblPassword">Password</span>
+        <input type="password" id="password" required autocomplete="current-password">
+      </label>
+      <p id="loginError" class="form-error" role="alert"></p>
+      <button type="submit" id="btnLogin" data-i18n="btnLogin">Log in</button>
+    </form>
+    <p class="cn-muted" style="margin-top:12px;" data-i18n="loginApplicantHint">Applicants: use the Applicant Portal, no login needed.</p>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script>
+let setupMode = false;
+
+(async () => {
+  applyI18n();
+  const res = await fetch("api/login.php");
+  if (res.ok) { location.replace("index.html"); return; }
+  const data = await res.json().catch(() => ({}));
+  if (data.needs_setup) {
+    setupMode = true;
+    document.getElementById("setupHint").style.display = "block";
+    document.getElementById("fullNameRow").style.display = "block";
+    document.getElementById("fullName").required = true;
+    document.getElementById("password").minLength = 8;
+    document.getElementById("password").autocomplete = "new-password";
+    document.getElementById("btnLogin").textContent = t("Create admin account", "创建管理员账号");
+  }
+})();
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("loginError");
+  err.textContent = "";
+  const body = {
+    username: document.getElementById("username").value.trim(),
+    password: document.getElementById("password").value,
+  };
+  if (setupMode) Object.assign(body, { setup: true, full_name: document.getElementById("fullName").value.trim() });
+  const res = await fetch("api/login.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) location.replace("index.html");
+  else err.textContent = splitBi(data.error || "Login failed / 登录失败");
+});
+</script>
+</body>
+</html>

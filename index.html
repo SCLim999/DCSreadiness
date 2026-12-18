@@ -14,12 +14,18 @@
     <h1 data-i18n="sysTitle">🎓 ViTrox College · DCS Assessment System</h1>
     <p class="subtitle" data-i18n="sysSubtitle">Diploma in Computer Science — Suitability &amp; Competency Platform</p>
     <nav class="tab-nav">
-      <button type="button" class="tab-btn active" data-tab="suitabilityTab" data-i18n="tabSuitability">🧭 Option 3: Admission Suitability</button>
-      <button type="button" class="tab-btn" data-tab="competencyTab" data-i18n="tabCompetency">📊 Enrolled Competency</button>
-      <a href="portal.html" target="_blank" class="tab-btn" style="text-decoration:none;background:#16a085;border-color:#16a085;" data-i18n="navPortal">🚀 Applicant Portal</a>
+      <button type="button" class="tab-btn" data-roles="admin leader counsellor" data-tab="suitabilityTab" data-i18n="tabSuitability">🧭 Option 3: Admission Suitability</button>
+      <button type="button" class="tab-btn" data-roles="admin leader lecturer" data-tab="competencyTab" data-i18n="tabCompetency">📊 Enrolled Competency</button>
+      <button type="button" class="tab-btn" data-roles="admin" data-tab="usersTab" data-i18n="tabUsers">👤 Staff Accounts</button>
+      <a href="portal.html" target="_blank" class="tab-btn" style="text-decoration:none;background:#117a65;border-color:#117a65;" data-i18n="navPortal">🚀 Applicant Portal</a>
       <div class="lang-switch" title="Language / 语言">
         <button type="button" id="langBtnEn" class="lang-btn active" onclick="setLang('en')">EN</button>
         <button type="button" id="langBtnZh" class="lang-btn" onclick="setLang('zh')">中文</button>
+      </div>
+      <div class="user-box">
+        <span id="userName"></span>
+        <span id="userRole" class="role-tag"></span>
+        <button type="button" id="btnLogout" class="btn-secondary" data-i18n="btnLogout">Log out</button>
       </div>
     </nav>
   </div>
@@ -84,9 +90,9 @@
         </div>
         <div class="subtab-nav">
           <button type="button" class="subtab-btn active" data-subtab="wsCounsellor" data-i18n="subCounsellor">1. Counsellor Screening</button>
-          <button type="button" class="subtab-btn" data-subtab="wsLeader" data-i18n="subLeader">2. Practical &amp; DCS Leader</button>
+          <button type="button" class="subtab-btn" data-roles="admin leader" data-subtab="wsLeader" data-i18n="subLeader">2. Practical &amp; DCS Leader</button>
           <button type="button" class="subtab-btn" data-subtab="wsReport" data-i18n="subReport">3. Suitability Report</button>
-          <button type="button" id="btnEnrolApplicant" class="btn-secondary" style="background:#27ae60;" data-i18n="btnEnrol">🎓 Enrol as DCS Student</button>
+          <button type="button" id="btnEnrolApplicant" data-roles="admin leader" class="btn-secondary" style="background:#1e8449;" data-i18n="btnEnrol">🎓 Enrol as DCS Student</button>
         </div>
       </div>
 
@@ -96,9 +102,6 @@
           <h3 data-i18n="csFormTitle">📋 Stage 1–2: Counsellor Screening Scores</h3>
           <form id="counsellorScoreForm">
             <input type="hidden" id="csApplicantId">
-            <label><span data-i18n="lblAssessor">Assessor Name:</span>
-              <input type="text" id="csAssessor" value="Admission Counsellor" required>
-            </label>
             <div id="csScoreFields" class="score-grid"></div>
             <label><span data-i18n="lblInterestChoice">Computing Interest Choice:</span>
               <input type="text" id="csInterestChoice" placeholder="e.g. Developing a mobile application">
@@ -112,7 +115,7 @@
       </div>
 
       <!-- Subtab 2: DCS Programme Leader & Practical Challenge -->
-      <div id="wsLeader" class="subtab-panel no-print">
+      <div id="wsLeader" class="subtab-panel no-print" data-roles="admin leader">
         <div class="two-col">
           <div class="practical-box">
             <h3 data-i18n="practicalTitle">💻 Stage 3: 20-Minute Practical Challenge</h3>
@@ -143,9 +146,6 @@
             <h3 data-i18n="ldFormTitle">🎓 Stage 4–5: DCS Programme Leader Evaluation</h3>
             <form id="leaderScoreForm">
               <input type="hidden" id="ldApplicantId">
-              <label><span data-i18n="lblEvalBy">Evaluated By:</span>
-                <input type="text" id="ldAssessor" value="DCS Programme Leader" required>
-              </label>
               <div id="ldScoreFields" class="score-grid"></div>
               <label><span data-i18n="lblTaskTitle">Practical Task Title:</span>
                 <input type="text" id="ldPracticalTask" value="Simple Student Grade Calculator" required>
@@ -269,6 +269,7 @@
             <th data-i18n="thIndex">Index</th>
             <th data-i18n="thCategory">Category</th>
             <th data-i18n="thSupport">Recommended Support</th>
+            <th data-i18n="thEvidence">Rubric Evidence</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -293,8 +294,54 @@
   </main>
 </div>
 
+<!-- ==================== TAB 3: STAFF ACCOUNTS (admin) ==================== -->
+<div id="usersTab" class="tab-panel" style="display:none;" data-roles="admin">
+  <main>
+    <section class="card full">
+      <h2 data-i18n="usersTitle">👤 Staff Accounts</h2>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th data-i18n="thUsername">Username</th>
+            <th data-i18n="thName">Name</th>
+            <th data-i18n="thRole">Role</th>
+            <th data-i18n="thActive">Active</th>
+            <th data-i18n="thAction">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section class="card">
+      <h2 data-i18n="addUserTitle">➕ Add Staff Account</h2>
+      <form id="userForm" class="grid-form">
+        <input type="text" id="newUsername" placeholder="Username" required pattern="[A-Za-z0-9._\-]{3,50}" autocomplete="off">
+        <input type="text" id="newFullName" placeholder="Full name" required maxlength="100">
+        <select id="newRole" required>
+          <option value="lecturer">Lecturer</option>
+          <option value="counsellor">Counsellor</option>
+          <option value="leader">Programme Leader</option>
+          <option value="admin">Admin</option>
+        </select>
+        <input type="password" id="newPassword" placeholder="Initial password (min 8)" required minlength="8" autocomplete="new-password">
+        <button type="submit" data-i18n="btnAddUser">Create Account</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 data-i18n="rolesTitle">ℹ️ What each role can do</h2>
+      <ul class="evidence-list">
+        <li><strong>Admin</strong> — everything, plus staff accounts.</li>
+        <li><strong>Programme Leader</strong> — applicants, counsellor screening, leader evaluation, enrolment, enrolled students and scores.</li>
+        <li><strong>Counsellor</strong> — applicants and counsellor screening.</li>
+        <li><strong>Lecturer</strong> — enrolled students and semester scores.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 <script src="js/suitability.js"></script>
+<script src="js/users.js"></script>
 </body>
 </html>
