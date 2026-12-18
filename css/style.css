@@ -356,7 +356,8 @@ button.btn-delete:hover { background: #922b21; }
 .rubric-row { border: 1px solid #e3e8ee; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
 .rubric-row .rubric-inputs { display: grid; grid-template-columns: 1fr 90px; gap: 6px; }
 .rubric-row textarea { width: 100%; font-size: 12.5px; }
-.rubric-desc { color: #34495e; background: #f7f9fb; border-left: 3px solid #2a5298; padding: 4px 8px; min-height: 1.4em; }
+.rubric-desc { color: #34495e; background: #eef3f9; border-radius: 6px; padding: 8px 10px; min-height: 1.4em; }
+.rubric-desc:empty { display: none; }
 .rubric-row details { color: #5d6d7e; }
 .rubric-row details li { margin: 2px 0 2px 16px; }
 .evidence-table td { vertical-align: top; }
