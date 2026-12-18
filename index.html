@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViTrox College · DCS Suitability &amp; Competency System</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="no-print">
+  <div class="header-left">
+    <h1 data-i18n="sysTitle">🎓 ViTrox College · DCS Assessment System</h1>
+    <p class="subtitle" data-i18n="sysSubtitle">Diploma in Computer Science — Suitability &amp; Competency Platform</p>
+    <nav class="tab-nav">
+      <button type="button" class="tab-btn active" data-tab="suitabilityTab" data-i18n="tabSuitability">🧭 Option 3: Admission Suitability</button>
+      <button type="button" class="tab-btn" data-tab="competencyTab" data-i18n="tabCompetency">📊 Enrolled Competency</button>
+      <a href="portal.html" target="_blank" class="tab-btn" style="text-decoration:none;background:#16a085;border-color:#16a085;" data-i18n="navPortal">🚀 Applicant Portal</a>
+      <div class="lang-switch" title="Language / 语言">
+        <button type="button" id="langBtnEn" class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button type="button" id="langBtnZh" class="lang-btn" onclick="setLang('zh')">中文</button>
+      </div>
+    </nav>
+  </div>
+  <div class="stats" id="headerStatsSuitability">
+    <div class="stat-box"><span id="statApplicants">0</span><small data-i18n="statApplicants">Applicants</small></div>
+    <div class="stat-box"><span id="statEvaluated">0</span><small data-i18n="statEvaluated">Evaluated</small></div>
+    <div class="stat-box"><span id="statSupport">0</span><small data-i18n="statSupport">Need Support</small></div>
+  </div>
+  <div class="stats" id="headerStatsCompetency" style="display:none;">
+    <div class="stat-box"><span id="totalStudents">0</span><small data-i18n="statStudents">Students</small></div>
+    <div class="stat-box"><span id="totalAssess">0</span><small data-i18n="statRecords">Records</small></div>
+    <div class="stat-box"><span id="riskCount">0</span><small data-i18n="statRisk">At Risk</small></div>
+  </div>
+</header>
+
+<!-- ==================== TAB 1: OPTION 3 COMBINED SUITABILITY SYSTEM ==================== -->
+<div id="suitabilityTab" class="tab-panel active">
+  <main>
+    <!-- 1. Primary Working Table: Applicants Pipeline -->
+    <section class="card full no-print">
+      <div class="section-head">
+        <h2><span data-i18n="pipelineTitle">👥 Applicants Pipeline</span> <small data-i18n="pipelineHint">(Click a row to screen, evaluate, or view report)</small></h2>
+        <div class="filter-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="filterIntake">
+            <option value="">All Intakes</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All Statuses</option>
+            <option value="Pending Screening">Pending Screening</option>
+            <option value="Self-Assessed">Self-Assessed</option>
+            <option value="Screened">Screened</option>
+            <option value="Leader Evaluated">Leader Evaluated</option>
+            <option value="NEEDS_SUPPORT">Needs Support (&lt; 65)</option>
+          </select>
+          <button type="button" id="btnExportCsv" class="btn-secondary" data-i18n="btnExportCsv">📥 Export CSV</button>
+        </div>
+      </div>
+      <table id="applicantTable">
+        <thead>
+          <tr>
+            <th data-i18n="thId">ID</th>
+            <th data-i18n="thName">Name</th>
+            <th data-i18n="thIntake">Intake</th>
+            <th data-i18n="thBg">Background</th>
+            <th data-i18n="thStatus">Status</th>
+            <th data-i18n="thScore">Score</th>
+            <th data-i18n="thCategory">Category</th>
+            <th data-i18n="thSupport">Early Support</th>
+            <th data-i18n="thAction">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 2. Selected Applicant Workspace (appears directly below pipeline) -->
+    <section class="card full" id="applicantWorkspace" style="display:none;">
+      <div class="workspace-header no-print">
+        <div>
+          <h2><span data-i18n="wsTitle">🎯 Applicant Workspace:</span> <span id="wsApplicantName"></span></h2>
+          <p id="wsApplicantMeta" class="cn-muted"></p>
+        </div>
+        <div class="subtab-nav">
+          <button type="button" class="subtab-btn active" data-subtab="wsCounsellor" data-i18n="subCounsellor">1. Counsellor Screening</button>
+          <button type="button" class="subtab-btn" data-subtab="wsLeader" data-i18n="subLeader">2. Practical &amp; DCS Leader</button>
+          <button type="button" class="subtab-btn" data-subtab="wsReport" data-i18n="subReport">3. Suitability Report</button>
+          <button type="button" id="btnEnrolApplicant" class="btn-secondary" style="background:#27ae60;" data-i18n="btnEnrol">🎓 Enrol as DCS Student</button>
+        </div>
+      </div>
+
+      <!-- Subtab 1: Counsellor Screening -->
+      <div id="wsCounsellor" class="subtab-panel active no-print">
+        <div class="score-form">
+          <h3 data-i18n="csFormTitle">📋 Stage 1–2: Counsellor Screening Scores</h3>
+          <form id="counsellorScoreForm">
+            <input type="hidden" id="csApplicantId">
+            <label><span data-i18n="lblAssessor">Assessor Name:</span>
+              <input type="text" id="csAssessor" value="Admission Counsellor" required>
+            </label>
+            <div id="csScoreFields" class="score-grid"></div>
+            <label><span data-i18n="lblInterestChoice">Computing Interest Choice:</span>
+              <input type="text" id="csInterestChoice" placeholder="e.g. Developing a mobile application">
+            </label>
+            <label><span data-i18n="lblRemarks">Counsellor Remarks:</span>
+              <textarea id="csRemarks" rows="2" placeholder="Observations on motivation, communication, and support needs..."></textarea>
+            </label>
+            <button type="submit" style="margin-top:10px;" data-i18n="btnSaveCs">Save Counsellor Screening</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Subtab 2: DCS Programme Leader & Practical Challenge -->
+      <div id="wsLeader" class="subtab-panel no-print">
+        <div class="two-col">
+          <div class="practical-box">
+            <h3 data-i18n="practicalTitle">💻 Stage 3: 20-Minute Practical Challenge</h3>
+            <div class="challenge-prompt">
+              <strong data-i18n="challengeName">Challenge: Design a Simple Student Grade Calculator</strong>
+              <ul>
+                <li data-i18n="chStep1">1. Accept three examination marks</li>
+                <li data-i18n="chStep2">2. Calculate the average</li>
+                <li data-i18n="chStep3">3. Determine whether the student passes or fails</li>
+                <li data-i18n="chStep4">4. Display the result</li>
+              </ul>
+              <small class="cn-muted" data-i18n="chHint">Applicants may use flowcharts, pseudocode, or beginner-friendly block logic.</small>
+            </div>
+            <label><span data-i18n="lblPracticalNotes">Applicant's Pseudocode / Flowchart Notes:</span>
+              <textarea id="ldPracticalNotes" rows="4" placeholder="e.g. INPUT m1, m2, m3 -> avg = (m1+m2+m3)/3 -> IF avg >= 50 PRINT Pass ELSE PRINT Fail"></textarea>
+            </label>
+            <div class="rubric-box">
+              <strong data-i18n="rubricTitle">Practical Observation Checklist:</strong>
+              <label><input type="checkbox" class="rubric-chk"> <span data-i18n="rub1">Understanding of problem</span></label>
+              <label><input type="checkbox" class="rubric-chk"> <span data-i18n="rub2">Logical sequence</span></label>
+              <label><input type="checkbox" class="rubric-chk"> <span data-i18n="rub3">Ability to break down tasks</span></label>
+              <label><input type="checkbox" class="rubric-chk"> <span data-i18n="rub4">Willingness to experiment</span></label>
+              <label><input type="checkbox" class="rubric-chk"> <span data-i18n="rub5">Ability to explain solution</span></label>
+            </div>
+          </div>
+
+          <div class="score-form">
+            <h3 data-i18n="ldFormTitle">🎓 Stage 4–5: DCS Programme Leader Evaluation</h3>
+            <form id="leaderScoreForm">
+              <input type="hidden" id="ldApplicantId">
+              <label><span data-i18n="lblEvalBy">Evaluated By:</span>
+                <input type="text" id="ldAssessor" value="DCS Programme Leader" required>
+              </label>
+              <div id="ldScoreFields" class="score-grid"></div>
+              <label><span data-i18n="lblTaskTitle">Practical Task Title:</span>
+                <input type="text" id="ldPracticalTask" value="Simple Student Grade Calculator" required>
+              </label>
+              <label><span data-i18n="lblLdRemarks">Programme Leader Recommendation:</span>
+                <textarea id="ldRemarks" rows="2" placeholder="Final suitability recommendation & early intervention plan..."></textarea>
+              </label>
+              <button type="submit" style="margin-top:10px;" data-i18n="btnSaveLd">Finalize DCS Leader Evaluation</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab 3: Suitability Report (Printable) -->
+      <div id="wsReport" class="subtab-panel">
+        <div class="report-actions no-print">
+          <button type="button" onclick="window.print()" class="btn-secondary" data-i18n="btnPrint">🖨️ Print / Save PDF Report</button>
+        </div>
+        <div id="applicantReportCard" class="report-sheet"></div>
+      </div>
+    </section>
+
+    <!-- 3. Registration & Intake Overview (2-column bottom row) -->
+    <section class="card no-print">
+      <h2><span data-i18n="stage1Title">📝 Stage 1: Applicant Registration</span> <span class="role-tag counsellor" data-i18n="roleCounsellor">Counsellor</span></h2>
+      <form id="applicantForm" class="grid-form">
+        <input type="text" id="appCode" placeholder="Applicant ID e.g. APP2026004" required>
+        <input type="text" id="appName" placeholder="Full Name" required>
+        <input type="text" id="appIntake" placeholder="Intended Intake e.g. 2026-May" required>
+        <select id="appMath">
+          <option value="SPM Add Maths">Math: SPM Add Maths</option>
+          <option value="SPM Mathematics">Math: SPM Mathematics</option>
+          <option value="IGCSE Mathematics">Math: IGCSE Mathematics</option>
+          <option value="UEC Mathematics">Math: UEC Mathematics</option>
+          <option value="Other / Foundation">Math: Other</option>
+        </select>
+        <select id="appCoding">
+          <option value="None">Prior Coding: None</option>
+          <option value="Basic">Prior Coding: Basic</option>
+          <option value="Intermediate">Prior Coding: Intermediate</option>
+        </select>
+        <input type="email" id="appEmail" placeholder="Email (optional)">
+        <input type="text" id="appPhone" placeholder="Phone (optional)">
+        <textarea id="appNotes" rows="2" placeholder="Counsellor initial notes"></textarea>
+        <button type="submit" data-i18n="btnSaveApplicant">Save Applicant</button>
+      </form>
+    </section>
+
+    <section class="card no-print">
+      <h2 data-i18n="overviewTitle">📊 Intake Suitability Overview (6 Dimensions)</h2>
+      <div class="cat-pills" id="categoryPills"></div>
+      <div id="suitabilityAvgBars"></div>
+    </section>
+
+    <!-- 4. MQA & MBOT Advisory Note -->
+    <section class="card full mqa-banner no-print">
+      <div>
+        <strong data-i18n="mqaTitle">ℹ️ MQA &amp; MBOT Guidance (Option 3 – Combined System):</strong>
+        <span data-i18n="mqaBody">This assessment evaluates programme suitability &amp; readiness for student guidance and early academic support — it is NOT an automatic rejection barrier and remains distinct from official MQA/MBOT academic entry eligibility.</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== TAB 2: ENROLLED COMPETENCY DASHBOARD ==================== -->
+<div id="competencyTab" class="tab-panel" style="display:none;">
+  <main>
+    <!-- 1. Primary Working Table: Enrolled Students -->
+    <section class="card full">
+      <div class="section-head">
+        <h2><span data-i18n="enrolledTitle">👥 Enrolled Students</span> <small data-i18n="enrolledHint">(Click row for details)</small></h2>
+        <label style="font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="filterAtRisk"> <span data-i18n="riskFilter">At Risk Only (Index &lt; 50)</span>
+        </label>
+      </div>
+      <table id="studentTable">
+        <thead>
+          <tr>
+            <th data-i18n="thSid">Student ID</th>
+            <th data-i18n="thName">Name</th>
+            <th data-i18n="thIntake">Intake</th>
+            <th data-i18n="thIndex">Readiness Index</th>
+            <th data-i18n="thCategory">Category</th>
+            <th data-i18n="thAction">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 2. Selected Student Detail (appears directly below table) -->
+    <section class="card full" id="detailSection" style="display:none">
+      <h2><span data-i18n="detailTitle">📈 Student Detail:</span> <span id="detailName"></span></h2>
+
+      <div class="score-form">
+        <h3 data-i18n="recordScoreTitle">📝 Record New Semester Score</h3>
+        <form id="scoreForm">
+          <input type="hidden" id="scoreStudentId">
+          <input type="text" id="semester" placeholder="Semester e.g. Sem1" required>
+          <div id="scoreFields"></div>
+          <button type="submit" data-i18n="btnSubmitScore">Submit Scores</button>
+        </form>
+      </div>
+
+      <div class="two-col" style="margin-top:16px;">
+        <div>
+          <h3 data-i18n="radarTitle">📊 Competency Radar</h3>
+          <canvas id="radarChart" width="380" height="360"></canvas>
+        </div>
+        <div>
+          <h3 data-i18n="progTitle">📈 Semester Progression</h3>
+          <canvas id="progressionChart" width="380" height="300"></canvas>
+        </div>
+      </div>
+
+      <h3 data-i18n="historyTitle">📋 Assessment History</h3>
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th data-i18n="thSem">Semester</th>
+            <th data-i18n="thIndex">Index</th>
+            <th data-i18n="thCategory">Category</th>
+            <th data-i18n="thSupport">Recommended Support</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 3. Add Student & Cohort Averages (2-column bottom row) -->
+    <section class="card">
+      <h2 data-i18n="addStudentTitle">➕ Add Enrolled Student</h2>
+      <form id="studentForm">
+        <input type="text" id="sid" placeholder="Student ID e.g. DCS2025001" required>
+        <input type="text" id="sname" placeholder="Name" required>
+        <input type="text" id="intake" placeholder="Intake e.g. 2025-Jan" required>
+        <button type="submit" data-i18n="btnSave">Save</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="cohortAvgTitle">📊 Cohort Average by Dimension (%)</h2>
+      <div id="avgBars"></div>
+    </section>
+  </main>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script src="js/suitability.js"></script>
+</body>
+</html>

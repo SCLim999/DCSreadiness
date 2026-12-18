@@ -1,0 +1,86 @@
+CREATE DATABASE IF NOT EXISTS dcs_assessment CHARACTER SET utf8mb4;
+USE dcs_assessment;
+
+-- Existing enrolled students & semester competency assessments
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(20) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    intake VARCHAR(20) NOT NULL,          -- e.g. 2025-Jan
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS assessments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    semester VARCHAR(50) NOT NULL,        -- e.g. Sem1, Sem2
+    logical DECIMAL(5,2) DEFAULT 0,       -- Max 25
+    comp_thinking DECIMAL(5,2) DEFAULT 0, -- Max 20
+    mathematics DECIMAL(5,2) DEFAULT 0,   -- Max 15
+    interest DECIMAL(5,2) DEFAULT 0,      -- Max 15
+    persistence DECIMAL(5,2) DEFAULT 0,   -- Max 15
+    readiness DECIMAL(5,2) DEFAULT 0,     -- Max 10
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+
+-- Option 3 Combined System: Applicants & Suitability Assessments
+CREATE TABLE IF NOT EXISTS applicants (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    applicant_code VARCHAR(25) UNIQUE NOT NULL, -- e.g. APP2026001
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(120) DEFAULT '',
+    phone VARCHAR(30) DEFAULT '',
+    intended_intake VARCHAR(30) NOT NULL,       -- e.g. 2026-May
+    math_background VARCHAR(80) DEFAULT 'SPM Mathematics',
+    prior_coding VARCHAR(40) DEFAULT 'None',    -- None / Basic / Intermediate
+    counsellor_notes TEXT,
+    screening_status VARCHAR(40) DEFAULT 'Pending Screening', -- Pending Screening / Screened / Leader Evaluated
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS suitability_assessments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    applicant_id INT NOT NULL,
+    stage VARCHAR(50) NOT NULL,                 -- Counsellor Screening / DCS Leader Evaluation
+    logical DECIMAL(5,2) DEFAULT 0,             -- Max 25
+    comp_thinking DECIMAL(5,2) DEFAULT 0,       -- Max 20
+    mathematics DECIMAL(5,2) DEFAULT 0,         -- Max 15
+    interest DECIMAL(5,2) DEFAULT 0,            -- Max 15
+    persistence DECIMAL(5,2) DEFAULT 0,         -- Max 15
+    readiness DECIMAL(5,2) DEFAULT 0,           -- Max 10
+    practical_task VARCHAR(120) DEFAULT 'Simple Student Grade Calculator',
+    practical_notes TEXT,
+    interest_choice VARCHAR(150) DEFAULT '',
+    quiz_answers JSON NULL,
+    assessor_name VARCHAR(100) DEFAULT '',
+    remarks TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (applicant_id) REFERENCES applicants(id) ON DELETE CASCADE
+);
+
+-- Sample Applicants for Option 3 Combined System
+INSERT IGNORE INTO applicants (applicant_code, name, email, phone, intended_intake, math_background, prior_coding, counsellor_notes, screening_status) VALUES
+('APP2026001', 'Tan Wei Ming', 'weiming.tan@example.com', '012-3456789', '2026-May', 'SPM Add Maths (B+)', 'Basic', 'Strong interest in game & software development; completed initial counsellor screening.', 'Leader Evaluated'),
+('APP2026002', 'Nurul Aisyah', 'aisyah.n@example.com', '013-9876543', '2026-May', 'SPM Mathematics (B)', 'None', 'No prior coding experience, eager to learn; needs maths support check.', 'Screened'),
+('APP2026003', 'Darren Lim', 'darren.lim@example.com', '016-5554321', '2026-May', 'SPM Mathematics (C)', 'None', 'Unsure about programming; recommended for further counselling & intro activity.', 'Screened');
+
+INSERT INTO suitability_assessments (applicant_id, stage, logical, comp_thinking, mathematics, interest, persistence, readiness, practical_task, practical_notes, interest_choice, assessor_name, remarks)
+SELECT a.id, 'Counsellor Screening', 21.0, 16.0, 10.0, 13.5, 11.5, 7.0, 'Simple Student Grade Calculator', 'Structured pseudocode clearly with input-process-output.', 'Developing a mobile application', 'Counsellor Sarah', 'Good potential; recommend mathematics refresher.'
+FROM applicants a WHERE a.applicant_code = 'APP2026001'
+AND NOT EXISTS (SELECT 1 FROM suitability_assessments sa WHERE sa.applicant_id = a.id AND sa.stage = 'Counsellor Screening');
+
+INSERT INTO suitability_assessments (applicant_id, stage, logical, comp_thinking, mathematics, interest, persistence, readiness, practical_task, practical_notes, interest_choice, assessor_name, remarks)
+SELECT a.id, 'DCS Leader Evaluation', 21.25, 16.0, 9.75, 13.5, 11.25, 7.0, 'Simple Student Grade Calculator', 'Demonstrated solid problem breakdown and pass/fail condition logic in 20-min practical.', 'Developing a mobile application', 'DCS Programme Leader', 'Good potential for Diploma in Computer Science. Additional mathematics preparation is recommended.'
+FROM applicants a WHERE a.applicant_code = 'APP2026001'
+AND NOT EXISTS (SELECT 1 FROM suitability_assessments sa WHERE sa.applicant_id = a.id AND sa.stage = 'DCS Leader Evaluation');
+
+INSERT INTO suitability_assessments (applicant_id, stage, logical, comp_thinking, mathematics, interest, persistence, readiness, practical_task, practical_notes, interest_choice, assessor_name, remarks)
+SELECT a.id, 'Counsellor Screening', 17.5, 13.0, 8.5, 12.0, 11.0, 7.0, 'Simple Student Grade Calculator', 'Understood average calculation; needed minor hint on pass/fail threshold.', 'Designing a website', 'Counsellor Sarah', 'Good potential; ready for DCS Programme Leader review.'
+FROM applicants a WHERE a.applicant_code = 'APP2026002'
+AND NOT EXISTS (SELECT 1 FROM suitability_assessments sa WHERE sa.applicant_id = a.id AND sa.stage = 'Counsellor Screening');
+
+INSERT INTO suitability_assessments (applicant_id, stage, logical, comp_thinking, mathematics, interest, persistence, readiness, practical_task, practical_notes, interest_choice, assessor_name, remarks)
+SELECT a.id, 'Counsellor Screening', 10.0, 8.0, 6.0, 8.0, 7.0, 5.0, 'Simple Student Grade Calculator', 'Struggled to sequence steps; needs guided introductory computing activity.', 'None of the above, but I want to explore computing', 'Counsellor Sarah', 'Recommend further counselling and introductory computing workshop before enrolment.'
+FROM applicants a WHERE a.applicant_code = 'APP2026003'
+AND NOT EXISTS (SELECT 1 FROM suitability_assessments sa WHERE sa.applicant_id = a.id AND sa.stage = 'Counsellor Screening');
